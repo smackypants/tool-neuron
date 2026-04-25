@@ -1,5 +1,17 @@
 import { Tabs } from 'expo-router';
-import { MessageCircle, Zap, Settings, BookOpen, Package } from 'lucide-react-native';
+import {
+  MessageCircle,
+  Zap,
+  Settings,
+  BookOpen,
+  Package,
+  Database,
+  Target,
+  Layers,
+  Calendar,
+  GitBranch,
+  TrendingUp
+} from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors } from '@/lib/theme';
 
@@ -43,10 +55,52 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="benchmark"
+        options={{
+          title: 'Benchmark',
+          tabBarIcon: ({ color, size }) => <Target color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="ensemble"
+        options={{
+          title: 'Ensemble',
+          tabBarIcon: ({ color, size }) => <Layers color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="scheduler"
+        options={{
+          title: 'Scheduler',
+          tabBarIcon: ({ color, size }) => <Calendar color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="workflows"
+        options={{
+          title: 'Workflows',
+          tabBarIcon: ({ color, size }) => <GitBranch color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
         name="extensions"
         options={{
           title: 'Extensions',
           tabBarIcon: ({ color, size }) => <Package color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="knowledge"
+        options={{
+          title: 'Knowledge',
+          tabBarIcon: ({ color, size }) => <Database color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="analytics"
+        options={{
+          title: 'Analytics',
+          tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen

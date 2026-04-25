@@ -14,6 +14,7 @@ import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
 import { getInferenceEngine, setInferenceEngineUrl } from '@/lib/inference';
+import { getNotificationsService } from '@/lib/notifications';
 
 export default function SettingsScreen() {
   const theme = useAppStore((state) => state.theme);
@@ -27,10 +28,18 @@ export default function SettingsScreen() {
   const [tempOllamaUrl, setTempOllamaUrl] = useState(ollamaUrl);
   const [ollamaConnected, setOllamaConnected] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
 
   useEffect(() => {
     testOllamaConnection();
+    checkNotificationPermissions();
   }, [ollamaUrl]);
+
+  const checkNotificationPermissions = async () => {
+    const notifService = getNotificationsService();
+    const enabled = await notifService.areNotificationsEnabled();
+    setNotificationsEnabled(enabled);
+  };
 
   const testOllamaConnection = async () => {
     try {
@@ -78,6 +87,22 @@ export default function SettingsScreen() {
         },
       },
     ]);
+  };
+
+  const handleToggleNotifications = async (value: boolean) => {
+    const notifService = getNotificationsService();
+    if (value) {
+      const granted = await notifService.requestPermissions();
+      if (granted) {
+        setNotificationsEnabled(true);
+        Alert.alert('Success', 'Notifications enabled');
+      } else {
+        Alert.alert('Permission Denied', 'Please enable notifications in your device settings');
+      }
+    } else {
+      setNotificationsEnabled(false);
+      Alert.alert('Notifications Disabled', 'You will no longer receive notifications');
+    }
   };
 
   return (
@@ -174,6 +199,24 @@ export default function SettingsScreen() {
           </View>
           <Text style={[styles.settingDescription, { color: themeColors.textTertiary }]}>
             Sync conversations and settings with Supabase
+          </Text>
+        </View>
+
+        <Text style={[styles.sectionTitle, { color: themeColors.text, marginTop: spacing.lg }]}>
+          Notifications
+        </Text>
+
+        <View style={[styles.settingCard, { backgroundColor: themeColors.surface }]}>
+          <View style={styles.settingRow}>
+            <Text style={[styles.settingLabel, { color: themeColors.text }]}>Enable Notifications</Text>
+            <Switch
+              value={notificationsEnabled}
+              onValueChange={handleToggleNotifications}
+              trackColor={{ false: themeColors.border, true: themeColors.primary }}
+            />
+          </View>
+          <Text style={[styles.settingDescription, { color: themeColors.textTertiary }]}>
+            Receive notifications for completed tasks, workflows, and benchmarks
           </Text>
         </View>
 
