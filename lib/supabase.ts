@@ -226,6 +226,30 @@ export type Database = {
           metadata?: Record<string, any>;
         };
       };
+      memories: {
+        Row: {
+          id: string;
+          user_id: string;
+          type: 'conversation' | 'preference' | 'fact' | 'instruction';
+          content: string;
+          embedding: number[];
+          metadata: Record<string, any>;
+          importance: number;
+          created_at: string;
+          last_accessed: string;
+          access_count: number;
+        };
+        Insert: {
+          user_id: string;
+          type: 'conversation' | 'preference' | 'fact' | 'instruction';
+          content: string;
+          embedding: number[];
+          metadata?: Record<string, any>;
+          importance?: number;
+          last_accessed?: string;
+          access_count?: number;
+        };
+      };
     };
   };
 };
