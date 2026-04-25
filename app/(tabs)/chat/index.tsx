@@ -9,8 +9,8 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
+  Text,
 } from 'react-native';
-import { Text } from 'react-native';
 import { Send } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';

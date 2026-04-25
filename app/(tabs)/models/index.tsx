@@ -8,23 +8,13 @@ import {
   ActivityIndicator,
   Alert,
   TextInput,
+  Text,
 } from 'react-native';
-import { Text } from 'react-native';
 import { Download, Trash2, Search } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
 import { getInferenceEngine } from '@/lib/inference';
 import { supabase } from '@/lib/supabase';
-import axios from 'axios';
-
-interface ModelItem {
-  id: string;
-  name: string;
-  source: 'ollama' | 'huggingface';
-  size: string;
-  quantization?: string;
-  description?: string;
-}
 
 export default function ModelsScreen() {
   const theme = useAppStore((state) => state.theme);

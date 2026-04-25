@@ -8,9 +8,8 @@ import {
   Switch,
   TextInput,
   Alert,
+  Text,
 } from 'react-native';
-import { Text } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';

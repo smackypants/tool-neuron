@@ -9,8 +9,8 @@ import {
   Modal,
   TextInput,
   ScrollView,
+  Text,
 } from 'react-native';
-import { Text } from 'react-native';
 import { Plus, Trash2, CreditCard as Edit2, X } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';

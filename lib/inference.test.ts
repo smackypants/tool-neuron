@@ -117,8 +117,8 @@ describe('InferenceEngine', () => {
 
   describe('pullModel', () => {
     it('should successfully pull a model', async () => {
-      const mockStream = {
-        on: jest.fn((event, callback) => {
+      const mockStream: any = {
+        on: jest.fn((event: string, callback: any): any => {
           if (event === 'end') {
             callback();
           }
@@ -143,8 +143,8 @@ describe('InferenceEngine', () => {
       const onProgress = jest.fn();
       const mockData = Buffer.from(JSON.stringify({ status: 'pulling manifest' }));
 
-      const mockStream = {
-        on: jest.fn((event, callback) => {
+      const mockStream: any = {
+        on: jest.fn((event: string, callback: any): any => {
           if (event === 'data') {
             callback(mockData);
           }
@@ -178,8 +178,8 @@ describe('InferenceEngine', () => {
         JSON.stringify({ message: { content: mockContent }, done: true })
       );
 
-      const mockStream = {
-        on: jest.fn((event, callback) => {
+      const mockStream: any = {
+        on: jest.fn((event: string, callback: any): any => {
           if (event === 'data') {
             callback(mockData);
           }
@@ -213,8 +213,8 @@ describe('InferenceEngine', () => {
         JSON.stringify({ message: { content: 'Response' }, done: true })
       );
 
-      const mockStream = {
-        on: jest.fn((event, callback) => {
+      const mockStream: any = {
+        on: jest.fn((event: string, callback: any): any => {
           if (event === 'data') {
             callback(mockData);
           }
@@ -248,8 +248,8 @@ describe('InferenceEngine', () => {
         JSON.stringify({ message: { content: 'Response' }, done: true })
       );
 
-      const mockStream = {
-        on: jest.fn((event, callback) => {
+      const mockStream: any = {
+        on: jest.fn((event: string, callback: any): any => {
           if (event === 'data') {
             callback(mockData);
           }
@@ -292,8 +292,8 @@ describe('InferenceEngine', () => {
         JSON.stringify({ message: { content: 'World' }, done: true })
       );
 
-      const mockStream = {
-        on: jest.fn((event, callback) => {
+      const mockStream: any = {
+        on: jest.fn((event: string, callback: any): any => {
           if (event === 'data') {
             callback(mockData1);
             callback(mockData2);
