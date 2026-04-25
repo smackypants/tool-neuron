@@ -240,6 +240,47 @@ class AnalyticsService {
       workflowSuccessRate = (successful / workflowExecs.length) * 100;
     }
 
+    // Calculate average response time from message timestamps
+    let avgResponseTime: number | null = null;
+    const { data: conversationMessages } = await supabase
+      .from('messages')
+      .select('role, created_at, conversation_id')
+      .eq('user_id', userId)
+      .gte('created_at', monthAgo.toISOString())
+      .order('conversation_id', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (conversationMessages && conversationMessages.length > 1) {
+      const responseTimes: number[] = [];
+
+      // Calculate time between user message and next assistant message
+      for (let i = 0; i < conversationMessages.length - 1; i++) {
+        const currentMsg = conversationMessages[i];
+        const nextMsg = conversationMessages[i + 1];
+
+        // Check if current is user and next is assistant in same conversation
+        if (
+          currentMsg.role === 'user' &&
+          nextMsg.role === 'assistant' &&
+          currentMsg.conversation_id === nextMsg.conversation_id
+        ) {
+          const userTime = new Date(currentMsg.created_at).getTime();
+          const assistantTime = new Date(nextMsg.created_at).getTime();
+          const responseTime = assistantTime - userTime;
+
+          // Only include reasonable response times (< 5 minutes)
+          if (responseTime > 0 && responseTime < 300000) {
+            responseTimes.push(responseTime);
+          }
+        }
+      }
+
+      if (responseTimes.length > 0) {
+        const sum = responseTimes.reduce((acc, time) => acc + time, 0);
+        avgResponseTime = Math.round(sum / responseTimes.length);
+      }
+    }
+
     return {
       today: {
         messages: todayMessages || 0,
@@ -260,7 +301,7 @@ class AnalyticsService {
         ensembles: monthEnsembles || 0,
       },
       mostUsedModel,
-      avgResponseTime: null, // TODO: Calculate from message timestamps
+      avgResponseTime,
       successRates: {
         agents: agentSuccessRate,
         workflows: workflowSuccessRate,
@@ -342,6 +383,15 @@ class AnalyticsService {
       return [];
     }
 
+    // Fetch agent names
+    const agentIds = Array.from(new Set(runs.map(r => r.agent_id)));
+    const { data: agents } = await supabase
+      .from('agents')
+      .select('id, name')
+      .in('id', agentIds);
+
+    const agentNameMap = new Map(agents?.map(a => [a.id, a.name]) || []);
+
     // Group by agent
     const agentStats: Record<string, {
       runs: typeof runs;
@@ -352,7 +402,7 @@ class AnalyticsService {
       if (!agentStats[run.agent_id]) {
         agentStats[run.agent_id] = {
           runs: [],
-          name: run.agent_id, // TODO: Fetch agent name
+          name: agentNameMap.get(run.agent_id) || run.agent_id,
         };
       }
       agentStats[run.agent_id].runs.push(run);
@@ -414,17 +464,29 @@ class AnalyticsService {
       return [];
     }
 
+    // Fetch workflow names and definitions
+    const workflowIds = Array.from(new Set(executions.map(e => e.workflow_id)));
+    const { data: workflows } = await supabase
+      .from('workflows')
+      .select('id, name, steps')
+      .in('id', workflowIds);
+
+    const workflowDataMap = new Map(workflows?.map(w => [w.id, { name: w.name, steps: w.steps }]) || []);
+
     // Group by workflow
     const workflowStats: Record<string, {
       executions: typeof executions;
       name: string;
+      avgSteps: number | null;
     }> = {};
 
     executions.forEach(exec => {
       if (!workflowStats[exec.workflow_id]) {
+        const workflowData = workflowDataMap.get(exec.workflow_id);
         workflowStats[exec.workflow_id] = {
           executions: [],
-          name: exec.workflow_id, // TODO: Fetch workflow name
+          name: workflowData?.name || exec.workflow_id,
+          avgSteps: workflowData?.steps ? (Array.isArray(workflowData.steps) ? workflowData.steps.length : null) : null,
         };
       }
       workflowStats[exec.workflow_id].executions.push(exec);
@@ -454,7 +516,7 @@ class AnalyticsService {
           failure_count: failureCount,
           success_rate: totalExecutions > 0 ? (successCount / totalExecutions) * 100 : 0,
           avg_duration_ms: avgDuration,
-          avg_steps: null, // TODO: Calculate from workflow definition
+          avg_steps: stats.avgSteps,
           last_execution: lastExecution,
         };
       })

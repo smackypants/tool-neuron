@@ -12,7 +12,7 @@ import {
   Text,
   ScrollView,
 } from 'react-native';
-import { Send, Database, X } from 'lucide-react-native';
+import { Send, Database } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
 import { getInferenceEngine } from '@/lib/inference';
@@ -54,12 +54,14 @@ export default function ChatScreen() {
     };
 
     loadModels();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ollamaUrl]);
 
   useEffect(() => {
     if (activeConversationId && userId) {
       loadConversationMessages();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeConversationId]);
 
   const loadConversationMessages = async () => {

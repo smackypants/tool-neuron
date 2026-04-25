@@ -127,14 +127,9 @@ export class ModelComparisonService {
     let tokens = 0;
 
     try {
-      const stream = inferenceService.generate(model, [
-        { role: 'user', content: task.prompt }
-      ]);
-
-      for await (const chunk of stream) {
-        response += chunk;
-        tokens++;
-      }
+      response = await inferenceService.generate(model, task.prompt);
+      // Approximate token count from response length
+      tokens = Math.ceil(response.length / 4);
     } catch (error) {
       response = `Error: ${error instanceof Error ? error.message : 'Unknown error'}`;
     }

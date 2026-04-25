@@ -8,8 +8,10 @@ import {
   Alert,
   Switch,
   Text,
+  TextInput,
+  Modal,
 } from 'react-native';
-import { Trash2 } from 'lucide-react-native';
+import { Trash2, Plus } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
@@ -56,13 +58,18 @@ export default function ExtensionsScreen() {
   const removeExtension = useAppStore((state) => state.removeExtension);
   const updateExtension = useAppStore((state) => state.updateExtension);
 
-  const [tab, setTab] = useState<'installed' | 'browse'>('installed');
+  const [tab, setTab] = useState<'installed' | 'browse' | 'upload'>('installed');
   const [loading, setLoading] = useState(false);
+  const [uploadModalVisible, setUploadModalVisible] = useState(false);
+  const [customUrl, setCustomUrl] = useState('');
+  const [customName, setCustomName] = useState('');
+  const [customVersion, setCustomVersion] = useState('1.0.0');
 
   useEffect(() => {
     if (userId) {
       loadExtensions();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   const loadExtensions = async () => {
@@ -150,6 +157,59 @@ export default function ExtensionsScreen() {
     ]);
   };
 
+  const handleUploadCustomHarness = async () => {
+    if (!userId) {
+      Alert.alert('Error', 'Please sign in first');
+      return;
+    }
+
+    if (!customUrl || !customName) {
+      Alert.alert('Error', 'Please fill in all required fields');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const manifest: HarnessManifest = {
+        name: customName,
+        version: customVersion,
+        description: 'Custom harness uploaded via URL',
+        author: 'Custom',
+        harness_type: customName.toLowerCase().replace(/\s+/g, '-'),
+        tools: [],
+      };
+
+      const { data, error } = await supabase
+        .from('extensions')
+        .insert({
+          user_id: userId,
+          name: customName,
+          harness_type: manifest.harness_type,
+          repo_url: customUrl,
+          version: customVersion,
+          manifest_json: manifest,
+          enabled: true,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      if (data) addExtension(data);
+
+      setUploadModalVisible(false);
+      setCustomUrl('');
+      setCustomName('');
+      setCustomVersion('1.0.0');
+
+      Alert.alert('Success', `${customName} uploaded successfully`);
+    } catch (error) {
+      Alert.alert('Error', 'Failed to upload harness');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const renderInstalledExtensions = () => {
     return (
       <FlatList
@@ -230,6 +290,100 @@ export default function ExtensionsScreen() {
     );
   };
 
+  const renderUploadCustom = () => {
+    return (
+      <View style={styles.uploadContainer}>
+        <Text style={[styles.uploadTitle, { color: themeColors.text }]}>
+          Upload Custom Harness
+        </Text>
+        <Text style={[styles.uploadDesc, { color: themeColors.textSecondary }]}>
+          Add your own custom harness by providing a GitHub repository URL or manifest JSON.
+        </Text>
+
+        <TouchableOpacity
+          onPress={() => setUploadModalVisible(true)}
+          style={[styles.uploadButton, { backgroundColor: themeColors.primary }]}>
+          <Plus color="#fff" size={20} />
+          <Text style={styles.uploadButtonText}>Add Custom Harness</Text>
+        </TouchableOpacity>
+
+        <View style={styles.instructions}>
+          <Text style={[styles.instructionsTitle, { color: themeColors.text }]}>
+            How to create a custom harness:
+          </Text>
+          <Text style={[styles.instructionsText, { color: themeColors.textSecondary }]}>
+            1. Create a GitHub repository with a harness manifest
+          </Text>
+          <Text style={[styles.instructionsText, { color: themeColors.textSecondary }]}>
+            2. Follow the harness development guide in documentation
+          </Text>
+          <Text style={[styles.instructionsText, { color: themeColors.textSecondary }]}>
+            3. Provide the repository URL or manifest JSON above
+          </Text>
+        </View>
+
+        <Modal
+          visible={uploadModalVisible}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setUploadModalVisible(false)}>
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalContent, { backgroundColor: themeColors.surface }]}>
+              <Text style={[styles.modalTitle, { color: themeColors.text }]}>
+                Add Custom Harness
+              </Text>
+
+              <TextInput
+                style={[styles.input, { color: themeColors.text, borderColor: themeColors.border }]}
+                placeholder="Harness Name *"
+                placeholderTextColor={themeColors.textTertiary}
+                value={customName}
+                onChangeText={setCustomName}
+              />
+
+              <TextInput
+                style={[styles.input, { color: themeColors.text, borderColor: themeColors.border }]}
+                placeholder="Repository URL or Manifest URL *"
+                placeholderTextColor={themeColors.textTertiary}
+                value={customUrl}
+                onChangeText={setCustomUrl}
+              />
+
+              <TextInput
+                style={[styles.input, { color: themeColors.text, borderColor: themeColors.border }]}
+                placeholder="Version (e.g., 1.0.0)"
+                placeholderTextColor={themeColors.textTertiary}
+                value={customVersion}
+                onChangeText={setCustomVersion}
+              />
+
+              <View style={styles.modalActions}>
+                <TouchableOpacity
+                  onPress={() => setUploadModalVisible(false)}
+                  style={[styles.modalButton, { backgroundColor: themeColors.border }]}>
+                  <Text style={[styles.modalButtonText, { color: themeColors.text }]}>
+                    Cancel
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handleUploadCustomHarness}
+                  disabled={loading}
+                  style={[
+                    styles.modalButton,
+                    { backgroundColor: themeColors.primary, opacity: loading ? 0.5 : 1 },
+                  ]}>
+                  <Text style={[styles.modalButtonText, { color: '#fff' }]}>
+                    {loading ? 'Uploading...' : 'Upload'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      </View>
+    );
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       <View style={styles.header}>
@@ -237,7 +391,7 @@ export default function ExtensionsScreen() {
       </View>
 
       <View style={[styles.tabBar, { backgroundColor: themeColors.surface }]}>
-        {(['installed', 'browse'] as const).map((tabName) => (
+        {(['installed', 'browse', 'upload'] as const).map((tabName) => (
           <TouchableOpacity
             key={tabName}
             style={[
@@ -258,6 +412,7 @@ export default function ExtensionsScreen() {
 
       {tab === 'installed' && renderInstalledExtensions()}
       {tab === 'browse' && renderBrowseHarnesses()}
+      {tab === 'upload' && renderUploadCustom()}
     </SafeAreaView>
   );
 }
@@ -362,5 +517,87 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: 'center',
     marginTop: spacing.xl,
+  },
+  uploadContainer: {
+    padding: spacing.lg,
+  },
+  uploadTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    marginBottom: spacing.sm,
+  },
+  uploadDesc: {
+    fontSize: 14,
+    marginBottom: spacing.lg,
+    lineHeight: 20,
+  },
+  uploadButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: 12,
+    gap: spacing.sm,
+    marginBottom: spacing.xl,
+  },
+  uploadButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  instructions: {
+    marginTop: spacing.md,
+  },
+  instructionsTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: spacing.md,
+  },
+  instructionsText: {
+    fontSize: 14,
+    marginBottom: spacing.sm,
+    lineHeight: 20,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '85%',
+    padding: spacing.xl,
+    borderRadius: 16,
+    maxHeight: '80%',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    marginBottom: spacing.lg,
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    fontSize: 14,
+    marginBottom: spacing.md,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    marginTop: spacing.md,
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: spacing.md,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

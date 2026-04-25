@@ -200,7 +200,7 @@ export class AdvancedAgentWorkflowService {
     try {
       // Execute workflow steps
       let currentData = input;
-      let currentStepId = workflow.startStep;
+      let currentStepId: string | null = workflow.startStep;
 
       while (currentStepId) {
         const step = workflow.steps.find((s) => s.id === currentStepId);
@@ -295,10 +295,11 @@ export class AdvancedAgentWorkflowService {
 
     // Create agent runtime
     const agentRuntime = new AgentRuntime({
+      name: agent.name,
       systemPrompt: agent.system_prompt || 'You are a helpful assistant.',
       tools: [], // Would load from agent configuration
       maxSteps: 10,
-    });
+    }, inferenceService);
 
     // Determine prompt
     let prompt = config.prompt || '';
