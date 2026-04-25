@@ -156,6 +156,76 @@ export type Database = {
           total_steps?: number;
         };
       };
+      knowledge_bases: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          description: string | null;
+          type: 'document' | 'text' | 'conversation' | 'neuron_packet';
+          status: 'active' | 'processing' | 'error';
+          document_count: number;
+          chunk_count: number;
+          metadata: Record<string, any>;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          name: string;
+          description?: string | null;
+          type: 'document' | 'text' | 'conversation' | 'neuron_packet';
+          status?: 'active' | 'processing' | 'error';
+          document_count?: number;
+          chunk_count?: number;
+          metadata?: Record<string, any>;
+        };
+      };
+      knowledge_documents: {
+        Row: {
+          id: string;
+          knowledge_base_id: string;
+          filename: string;
+          file_type: string;
+          file_size: number;
+          status: 'pending' | 'processing' | 'completed' | 'error';
+          error_message: string | null;
+          chunk_count: number;
+          metadata: Record<string, any>;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          knowledge_base_id: string;
+          filename: string;
+          file_type: string;
+          file_size: number;
+          status?: 'pending' | 'processing' | 'completed' | 'error';
+          error_message?: string | null;
+          chunk_count?: number;
+          metadata?: Record<string, any>;
+        };
+      };
+      knowledge_chunks: {
+        Row: {
+          id: string;
+          knowledge_base_id: string;
+          document_id: string | null;
+          content: string;
+          chunk_index: number;
+          embedding: number[] | null;
+          metadata: Record<string, any>;
+          created_at: string;
+        };
+        Insert: {
+          knowledge_base_id: string;
+          document_id?: string | null;
+          content: string;
+          chunk_index: number;
+          embedding?: number[] | null;
+          metadata?: Record<string, any>;
+        };
+      };
     };
   };
 };
