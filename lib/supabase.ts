@@ -250,6 +250,65 @@ export type Database = {
           access_count?: number;
         };
       };
+      audio_recordings: {
+        Row: {
+          id: string;
+          user_id: string;
+          conversation_id: string | null;
+          audio_url: string;
+          duration_seconds: number;
+          transcription: string | null;
+          transcription_confidence: number | null;
+          language: string;
+          status: 'recording' | 'processing' | 'completed' | 'error';
+          error_message: string | null;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          conversation_id?: string | null;
+          audio_url: string;
+          duration_seconds: number;
+          transcription?: string | null;
+          transcription_confidence?: number | null;
+          language?: string;
+          status?: 'recording' | 'processing' | 'completed' | 'error';
+          error_message?: string | null;
+        };
+      };
+      voice_messages: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          role: 'user' | 'assistant';
+          text_content: string;
+          audio_recording_id: string | null;
+          spoken: boolean;
+          created_at: string;
+        };
+        Insert: {
+          conversation_id: string;
+          role: 'user' | 'assistant';
+          text_content: string;
+          audio_recording_id?: string | null;
+          spoken?: boolean;
+        };
+      };
+      user_preferences: {
+        Row: {
+          id: string;
+          user_id: string;
+          preference_type: string;
+          preferences: Record<string, any>;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          preference_type: string;
+          preferences: Record<string, any>;
+        };
+      };
     };
   };
 };
