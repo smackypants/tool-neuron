@@ -1,3 +1,8 @@
+import { webSearch } from './tools/web-search';
+import { listFiles, readFile, writeFile } from './tools/file-system';
+import { getSystemInfo, getStorageInfo, getSystemSummary } from './tools/system-info';
+import { parseCSV, calculateStats } from './tools/data-analysis';
+
 export interface HarnessToolDefinition {
   name: string;
   description: string;
@@ -21,10 +26,10 @@ export interface HarnessManifest {
 
 export const CODE_ASSISTANT_HARNESS: HarnessManifest = {
   name: 'Code Assistant',
-  version: '1.0.0',
+  version: '2.0.0',
   harness_type: 'code-assistant',
   description: 'Tools for code execution, file management, and GitHub integration',
-  author: 'LocalAI Team',
+  author: 'TrueAI Team',
   tools: [
     {
       name: 'execute_code',
@@ -47,70 +52,83 @@ export const CODE_ASSISTANT_HARNESS: HarnessManifest = {
     },
     {
       name: 'list_files',
-      description: 'List files in a directory',
+      description: 'List files in a directory relative to the app document directory',
       parameters: {
-        path: { type: 'string', description: 'Directory path' },
+        path: { type: 'string', description: 'Directory path (relative to document directory)' },
       },
       handler: async (params) => {
-        return JSON.stringify({
-          files: ['example.js', 'config.json'],
-          path: params.path,
-        });
+        const result = await listFiles({ path: params.path });
+        return JSON.stringify(result);
       },
     },
     {
       name: 'read_file',
-      description: 'Read file contents',
+      description: 'Read file contents from the app document directory',
       parameters: {
-        path: { type: 'string', description: 'File path' },
+        path: { type: 'string', description: 'File path (relative to document directory)' },
       },
       handler: async (params) => {
-        return JSON.stringify({
-          content: '// File content would be read here',
-          path: params.path,
-        });
+        const result = await readFile({ path: params.path });
+        return JSON.stringify(result);
+      },
+    },
+    {
+      name: 'write_file',
+      description: 'Write content to a file in the app document directory',
+      parameters: {
+        path: { type: 'string', description: 'File path (relative to document directory)' },
+        content: { type: 'string', description: 'Content to write' },
+      },
+      handler: async (params) => {
+        const result = await writeFile({ path: params.path, content: params.content });
+        return JSON.stringify(result);
       },
     },
   ],
-  system_prompt_injection: 'You are a helpful code assistant. Help users write, debug, and optimize code.',
+  system_prompt_injection: 'You are a helpful code assistant. Help users write, debug, and optimize code. You can execute JavaScript code, and manage files in the app document directory.',
   required_permissions: ['read_files', 'write_files', 'execute_code'],
 };
 
 export const RESEARCH_AGENT_HARNESS: HarnessManifest = {
   name: 'Research Agent',
-  version: '1.0.0',
+  version: '2.0.0',
   harness_type: 'research-agent',
   description: 'Web search, note-taking, and citation tools for research',
-  author: 'LocalAI Team',
+  author: 'TrueAI Team',
   tools: [
     {
       name: 'web_search',
-      description: 'Search the web for information',
+      description: 'Search the web for information using DuckDuckGo',
       parameters: {
         query: { type: 'string', description: 'Search query' },
-        results: { type: 'number', description: 'Number of results', default: 5 },
+        results: { type: 'number', description: 'Number of results (1-10)', default: 5 },
       },
       handler: async (params) => {
-        return JSON.stringify({
-          results: [
-            { title: 'Example Result', url: 'https://example.com', snippet: 'Example content...' },
-          ],
+        const result = await webSearch({
           query: params.query,
+          results: Math.min(params.results || 5, 10),
         });
+        return JSON.stringify(result);
       },
     },
     {
       name: 'save_note',
-      description: 'Save a research note',
+      description: 'Save a research note to the app document directory',
       parameters: {
-        title: { type: 'string', description: 'Note title' },
+        title: { type: 'string', description: 'Note title (used as filename)' },
         content: { type: 'string', description: 'Note content' },
       },
       handler: async (params) => {
+        const filename = `notes/${params.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.txt`;
+        const result = await writeFile({
+          path: filename,
+          content: `${params.title}\n${'='.repeat(params.title.length)}\n\n${params.content}`,
+        });
         return JSON.stringify({
-          success: true,
-          noteId: 'note_' + Date.now(),
+          success: result.success,
+          noteId: filename,
           title: params.title,
+          path: result.path,
         });
       },
     },
@@ -121,76 +139,133 @@ export const RESEARCH_AGENT_HARNESS: HarnessManifest = {
         title: { type: 'string', description: 'Source title' },
         author: { type: 'string', description: 'Source author' },
         url: { type: 'string', description: 'Source URL' },
+        year: { type: 'string', description: 'Publication year (optional)' },
       },
       handler: async (params) => {
+        const year = params.year || new Date().getFullYear().toString();
         return JSON.stringify({
-          citation: `${params.author} (${new Date().getFullYear()}). ${params.title}. Retrieved from ${params.url}`,
+          citation: `${params.author} (${year}). ${params.title}. Retrieved from ${params.url}`,
+          format: 'APA',
         });
       },
     },
   ],
   system_prompt_injection:
-    'You are a research assistant. Help users find information, take notes, and cite sources properly.',
+    'You are a research assistant with web search capabilities. Help users find information, take notes, and cite sources properly. Use web_search to find current information online.',
   required_permissions: ['web_search', 'read_notes', 'write_notes'],
 };
 
 export const DATA_ANALYST_HARNESS: HarnessManifest = {
   name: 'Data Analyst',
-  version: '1.0.0',
+  version: '2.0.0',
   harness_type: 'data-analyst',
   description: 'CSV parsing, charting, and data analysis tools',
-  author: 'LocalAI Team',
+  author: 'TrueAI Team',
   tools: [
     {
       name: 'parse_csv',
-      description: 'Parse and analyze CSV data',
+      description: 'Parse and analyze CSV data. Returns rows, columns, and preview.',
       parameters: {
-        csv_data: { type: 'string', description: 'CSV data string' },
+        csv_data: { type: 'string', description: 'CSV data string with headers' },
       },
       handler: async (params) => {
-        return JSON.stringify({
-          rows: 0,
-          columns: [],
-          preview: [],
-        });
+        const result = parseCSV({ csv_data: params.csv_data });
+        return JSON.stringify(result);
       },
     },
     {
       name: 'calculate_stats',
-      description: 'Calculate statistical measures',
+      description: 'Calculate statistical measures (mean, median, stddev, min, max) for numerical data',
       parameters: {
         data: { type: 'array', description: 'Array of numbers' },
-        metrics: { type: 'array', description: 'Metrics to calculate (mean, median, stddev)' },
+        metrics: { type: 'array', description: 'Metrics to calculate (optional)' },
       },
       handler: async (params) => {
-        return JSON.stringify({
-          mean: 0,
-          median: 0,
-          stddev: 0,
+        const result = calculateStats({
+          data: params.data,
+          metrics: params.metrics,
         });
+        return JSON.stringify(result);
       },
     },
     {
       name: 'generate_chart',
-      description: 'Generate a chart visualization',
+      description: 'Generate a text-based chart visualization (simple bar chart)',
       parameters: {
-        type: { type: 'string', enum: ['line', 'bar', 'pie'] },
-        data: { type: 'object', description: 'Chart data' },
+        type: { type: 'string', enum: ['bar', 'text'], description: 'Chart type (currently only bar/text supported)' },
+        data: { type: 'array', description: 'Array of numbers' },
+        labels: { type: 'array', description: 'Array of labels (optional)' },
       },
       handler: async (params) => {
-        return JSON.stringify({
-          chartUrl: 'https://example.com/chart.png',
-          success: true,
-        });
+        try {
+          // Import the generateTextChart function
+          const { generateTextChart } = await import('./tools/data-analysis');
+          const chart = generateTextChart(params.data, params.labels);
+          return JSON.stringify({
+            chart,
+            type: 'text',
+            success: true,
+          });
+        } catch (error) {
+          return JSON.stringify({
+            error: String(error),
+            success: false,
+          });
+        }
       },
     },
   ],
   system_prompt_injection:
-    'You are a data analysis assistant. Help users understand data, identify patterns, and visualize insights.',
+    'You are a data analysis assistant. Help users understand data, identify patterns, and visualize insights. You can parse CSV data, calculate statistics, and generate simple charts.',
   required_permissions: ['read_files', 'parse_data', 'generate_charts'],
 };
 
-export const DEFAULT_HARNESSES = [CODE_ASSISTANT_HARNESS, RESEARCH_AGENT_HARNESS, DATA_ANALYST_HARNESS];
+export const SYSTEM_INFO_HARNESS: HarnessManifest = {
+  name: 'System Info',
+  version: '1.0.0',
+  harness_type: 'system-info',
+  description: 'Device and system information tools',
+  author: 'TrueAI Team',
+  tools: [
+    {
+      name: 'get_system_info',
+      description: 'Get comprehensive device and system information including OS, device model, and memory',
+      parameters: {},
+      handler: async () => {
+        const result = await getSystemInfo();
+        return JSON.stringify(result);
+      },
+    },
+    {
+      name: 'get_storage_info',
+      description: 'Get storage information including disk capacity and free space',
+      parameters: {},
+      handler: async () => {
+        const result = await getStorageInfo();
+        return JSON.stringify(result);
+      },
+    },
+    {
+      name: 'get_system_summary',
+      description: 'Get a comprehensive human-readable summary of system information',
+      parameters: {},
+      handler: async () => {
+        const result = await getSystemSummary();
+        return JSON.stringify({ summary: result });
+      },
+    },
+  ],
+  system_prompt_injection:
+    'You have access to system information tools. Use these to provide users with device details, storage information, and system capabilities.',
+  required_permissions: ['read_system_info'],
+};
+
+export const DEFAULT_HARNESSES = [
+  CODE_ASSISTANT_HARNESS,
+  RESEARCH_AGENT_HARNESS,
+  DATA_ANALYST_HARNESS,
+  SYSTEM_INFO_HARNESS,
+];
 
 export function validateHarnessManifest(manifest: unknown): manifest is HarnessManifest {
   if (!manifest || typeof manifest !== 'object') return false;
