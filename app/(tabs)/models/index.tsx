@@ -156,6 +156,65 @@ export default function ModelsScreen() {
     ]);
   };
 
+  const handleDownloadHuggingFaceModel = async (model: HuggingFaceModel) => {
+    if (!userId) {
+      Alert.alert('Error', 'Please log in to download models');
+      return;
+    }
+
+    Alert.alert(
+      'Download Model',
+      `Download ${model.name}?\n\nNote: This will download the model metadata. For full model download, you'll need to implement file download functionality with expo-file-system.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Download',
+          onPress: async () => {
+            try {
+              setLoading(true);
+
+              // Get model files
+              const files = await huggingFaceService.getModelFiles(model.id);
+
+              // For now, just save model metadata to database
+              // In production, you would download the actual GGUF files using expo-file-system
+              const { data, error } = await supabase
+                .from('models')
+                .insert({
+                  user_id: userId,
+                  name: model.name,
+                  source: 'huggingface',
+                  status: 'metadata_only',
+                  metadata: {
+                    author: model.author,
+                    downloads: model.downloads,
+                    tags: model.tags,
+                    files: files.map(f => ({ name: f.name, size: f.size })),
+                    added_at: new Date().toISOString(),
+                  },
+                })
+                .select()
+                .single();
+
+              if (error) throw error;
+              if (data) addModel(data);
+
+              Alert.alert(
+                'Success',
+                `Model metadata saved. To download the full model files, implement file download with expo-file-system and FileSystem.downloadAsync().`
+              );
+            } catch (error) {
+              Alert.alert('Error', 'Failed to save model metadata');
+              console.error(error);
+            } finally {
+              setLoading(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const renderInstalledModels = () => {
     return (
       <FlatList
@@ -260,7 +319,7 @@ export default function ModelsScreen() {
               </Text>
             </View>
             <TouchableOpacity
-              onPress={() => Alert.alert('Coming Soon', 'HuggingFace model download will be available soon')}
+              onPress={() => handleDownloadHuggingFaceModel(item)}
               style={[
                 styles.downloadButton,
                 { backgroundColor: themeColors.primary },

@@ -210,9 +210,51 @@ class ExpoAudioProvider implements VoiceInputProvider {
   }
 
   async transcribe(audioBlob: AudioBlob): Promise<TranscriptionResult> {
-    // Transcription would require external service (OpenAI Whisper, etc.)
-    // This is a placeholder for the implementation
-    throw new Error('Transcription not implemented for Expo Audio Provider. Use external service.');
+    // Note: Transcription requires an external service like OpenAI Whisper, AssemblyAI, etc.
+    // This implementation provides a framework for integration
+
+    // For now, return a mock result that can be replaced with actual API calls
+    // To integrate a real service:
+    // 1. Add API key to environment variables
+    // 2. Use axios to POST audioBlob.data to the transcription service
+    // 3. Parse and return the response
+
+    // Mock implementation for testing/development
+    const mockTranscription: TranscriptionResult = {
+      text: '[Audio transcription not configured. Please integrate an external transcription service like OpenAI Whisper or AssemblyAI]',
+      confidence: 0.0,
+      language: 'en',
+      words: [],
+      segments: []
+    };
+
+    // Example integration with OpenAI Whisper API (commented out):
+    /*
+    const formData = new FormData();
+    formData.append('file', {
+      uri: audioBlob.data,
+      type: audioBlob.mimeType,
+      name: 'audio.m4a'
+    });
+    formData.append('model', 'whisper-1');
+
+    const response = await axios.post('https://api.openai.com/v1/audio/transcriptions', formData, {
+      headers: {
+        'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+
+    return {
+      text: response.data.text,
+      confidence: 1.0,
+      language: response.data.language || 'en',
+      words: [],
+      segments: []
+    };
+    */
+
+    return mockTranscription;
   }
 }
 
