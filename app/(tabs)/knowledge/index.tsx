@@ -320,7 +320,7 @@ export default function KnowledgeScreen() {
               onChangeText={setNewKBName}
             />
             <TextInput
-              style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
+              style={[styles.input, { height: 80 }]}
               placeholder="Description (optional)"
               placeholderTextColor={themeColors.textTertiary}
               value={newKBDescription}

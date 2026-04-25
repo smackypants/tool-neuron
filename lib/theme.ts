@@ -62,6 +62,16 @@ export const typography = {
     fontWeight: '400',
     lineHeight: 20,
   },
+  small: {
+    fontSize: 12,
+    fontWeight: '400',
+    lineHeight: 16,
+  },
+  caption: {
+    fontSize: 11,
+    fontWeight: '400',
+    lineHeight: 14,
+  },
   label: {
     fontSize: 12,
     fontWeight: '600',

@@ -384,7 +384,6 @@ export default function SchedulerScreen() {
           placeholderTextColor={themeColors.textTertiary}
           multiline
           numberOfLines={4}
-          textAlignVertical="top"
         />
       </View>
 

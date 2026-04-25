@@ -46,7 +46,7 @@ export default function BenchmarkScreen() {
     if (!userId) return;
     setLoading(true);
     try {
-      const results = await comparisonService.getComparisonHistory(userId, 10);
+      const results = await comparisonService.getComparisons(userId, 10);
       setComparisonResults(results);
     } catch (error) {
       console.error('Error loading comparison results:', error);

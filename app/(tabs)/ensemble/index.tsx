@@ -198,7 +198,6 @@ export default function EnsembleScreen() {
           placeholderTextColor={themeColors.textTertiary}
           multiline
           numberOfLines={4}
-          textAlignVertical="top"
         />
       </View>
 
