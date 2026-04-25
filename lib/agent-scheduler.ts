@@ -242,10 +242,11 @@ export class AgentSchedulerService {
     const startTime = Date.now();
     try {
       const agentRuntime = new AgentRuntime({
+        name: agent.name,
         systemPrompt: agent.system_prompt || 'You are a helpful assistant.',
         tools: [], // Would load from agent configuration
         maxSteps: 10,
-      });
+      }, inferenceService);
 
       const result = await agentRuntime.run(task.task_input, task.model_name);
 

@@ -315,7 +315,7 @@ export default function AnalyticsScreen() {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColors.primary} />
         }>
-        <Text style={styles.sectionTitle}>Today's Activity</Text>
+        <Text style={styles.sectionTitle}>Today&apos;s Activity</Text>
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
             <Activity size={24} color={themeColors.primary} style={styles.statIcon} />

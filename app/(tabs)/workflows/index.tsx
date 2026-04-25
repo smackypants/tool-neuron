@@ -79,7 +79,7 @@ export default function WorkflowsScreen() {
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Execute',
-          onPress: async (input) => {
+          onPress: async (input: any) => {
             setLoading(true);
             try {
               const result = await workflowService.executeWorkflow(

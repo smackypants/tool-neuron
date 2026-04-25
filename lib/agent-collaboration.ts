@@ -187,10 +187,11 @@ export class AgentCollaborationService {
           // Execute agent
           const inferenceEngine = getInferenceEngine(ollamaUrl);
           const agentRuntime = new AgentRuntime({
+            name: agent.name,
             systemPrompt: agent.system_prompt || 'You are a helpful assistant.',
             tools: [], // Would load from agent.tools_enabled
             maxSteps: 5,
-          });
+          }, inferenceEngine);
 
           const execution = await agentRuntime.run(task, modelName);
 

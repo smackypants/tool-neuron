@@ -238,14 +238,12 @@ export class VoiceConversationService {
     session.status = 'processing';
     let assistantText = '';
 
-    const stream = inferenceService.generate(
-      modelName,
-      messages.map(m => ({ role: m.role, content: m.text_content }))
-    );
+    // Convert messages to a prompt string
+    const prompt = messages
+      .map(m => `${m.role}: ${m.text_content}`)
+      .join('\n');
 
-    for await (const chunk of stream) {
-      assistantText += chunk;
-    }
+    assistantText = await inferenceService.generate(modelName, prompt);
 
     // Save assistant message
     await this.saveVoiceMessage(conversationId, 'assistant', assistantText, null);
