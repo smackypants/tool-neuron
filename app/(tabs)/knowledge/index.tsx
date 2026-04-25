@@ -25,6 +25,7 @@ export default function KnowledgeScreen() {
 
   useEffect(() => {
     loadKnowledgeBases();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   const loadKnowledgeBases = async () => {
@@ -320,7 +321,7 @@ export default function KnowledgeScreen() {
               onChangeText={setNewKBName}
             />
             <TextInput
-              style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
+              style={[styles.input, { height: 80 }]}
               placeholder="Description (optional)"
               placeholderTextColor={themeColors.textTertiary}
               value={newKBDescription}

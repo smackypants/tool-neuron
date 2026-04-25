@@ -72,14 +72,9 @@ class ParallelStrategy implements EnsembleStrategy {
       let tokens = 0;
 
       try {
-        const stream = inferenceService.generate(model, [
-          { role: 'user', content: prompt }
-        ]);
-
-        for await (const chunk of stream) {
-          response += chunk;
-          tokens++;
-        }
+        response = await inferenceService.generate(model, prompt);
+        // Approximate token count from response length
+        tokens = Math.ceil(response.length / 4);
 
         return {
           model,
@@ -141,14 +136,9 @@ class SequentialStrategy implements EnsembleStrategy {
       let tokens = 0;
 
       try {
-        const stream = inferenceService.generate(model, [
-          { role: 'user', content: context }
-        ]);
-
-        for await (const chunk of stream) {
-          response += chunk;
-          tokens++;
-        }
+        response = await inferenceService.generate(model, context);
+        // Approximate token count from response length
+        tokens = Math.ceil(response.length / 4);
 
         responses.push({
           model,
@@ -205,14 +195,9 @@ class VotingStrategy implements EnsembleStrategy {
       let tokens = 0;
 
       try {
-        const stream = inferenceService.generate(model, [
-          { role: 'user', content: prompt }
-        ]);
-
-        for await (const chunk of stream) {
-          response += chunk;
-          tokens++;
-        }
+        response = await inferenceService.generate(model, prompt);
+        // Approximate token count from response length
+        tokens = Math.ceil(response.length / 4);
 
         return {
           model,
@@ -315,14 +300,9 @@ class WeightedStrategy implements EnsembleStrategy {
       let tokens = 0;
 
       try {
-        const stream = inferenceService.generate(model, [
-          { role: 'user', content: prompt }
-        ]);
-
-        for await (const chunk of stream) {
-          response += chunk;
-          tokens++;
-        }
+        response = await inferenceService.generate(model, prompt);
+        // Approximate token count from response length
+        tokens = Math.ceil(response.length / 4);
 
         return {
           model,
@@ -395,14 +375,9 @@ class BestOfNStrategy implements EnsembleStrategy {
       let tokens = 0;
 
       try {
-        const stream = inferenceService.generate(model, [
-          { role: 'user', content: prompt }
-        ]);
-
-        for await (const chunk of stream) {
-          response += chunk;
-          tokens++;
-        }
+        response = await inferenceService.generate(model, prompt);
+        // Approximate token count from response length
+        tokens = Math.ceil(response.length / 4);
 
         return {
           model,

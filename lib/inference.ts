@@ -157,3 +157,6 @@ export function getInferenceEngine(ollamaUrl?: string): InferenceEngine {
 export function setInferenceEngineUrl(url: string): void {
   inferenceEngine = new InferenceEngine(url);
 }
+
+// Type alias for backwards compatibility
+export type InferenceService = InferenceEngine;
