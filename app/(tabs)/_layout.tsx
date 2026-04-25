@@ -9,7 +9,8 @@ import {
   Target,
   Layers,
   Calendar,
-  GitBranch
+  GitBranch,
+  TrendingUp
 } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors } from '@/lib/theme';
@@ -93,6 +94,13 @@ export default function TabLayout() {
         options={{
           title: 'Knowledge',
           tabBarIcon: ({ color, size }) => <Database color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="analytics"
+        options={{
+          title: 'Analytics',
+          tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen
