@@ -15,6 +15,7 @@ import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
 import { getInferenceEngine } from '@/lib/inference';
 import { supabase } from '@/lib/supabase';
+import { huggingFaceService, HuggingFaceModel } from '@/lib/huggingface';
 
 export default function ModelsScreen() {
   const theme = useAppStore((state) => state.theme);
@@ -28,6 +29,7 @@ export default function ModelsScreen() {
   const [tab, setTab] = useState<'installed' | 'ollama' | 'huggingface'>('installed');
   const [loading, setLoading] = useState(false);
   const [ollamaModels, setOllamaModels] = useState<string[]>([]);
+  const [huggingFaceModels, setHuggingFaceModels] = useState<HuggingFaceModel[]>([]);
   const [search, setSearch] = useState('');
   const [downloadProgress, setDownloadProgress] = useState<Record<string, number>>({});
 
@@ -36,6 +38,8 @@ export default function ModelsScreen() {
   useEffect(() => {
     if (tab === 'ollama') {
       loadOllamaModels();
+    } else if (tab === 'huggingface') {
+      loadHuggingFaceModels();
     }
   }, [tab]);
 
@@ -64,6 +68,23 @@ export default function ModelsScreen() {
       setOllamaModels(modelNames);
     } catch (error) {
       Alert.alert('Error', 'Failed to connect to Ollama server');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadHuggingFaceModels = async () => {
+    setLoading(true);
+    try {
+      const models = await huggingFaceService.searchModels(search || '', {
+        limit: 30,
+        filter: 'gguf',
+        sort: 'downloads',
+      });
+      setHuggingFaceModels(models);
+    } catch (error) {
+      Alert.alert('Error', 'Failed to load HuggingFace models');
       console.error(error);
     } finally {
       setLoading(false);
@@ -212,6 +233,49 @@ export default function ModelsScreen() {
     );
   };
 
+  const renderHuggingFaceModels = () => {
+    const filteredModels = huggingFaceModels.filter((m) =>
+      m.name.toLowerCase().includes(search.toLowerCase()) ||
+      m.modelId.toLowerCase().includes(search.toLowerCase())
+    );
+
+    return (
+      <FlatList
+        data={filteredModels}
+        keyExtractor={(item) => item.modelId}
+        contentContainerStyle={styles.listContent}
+        renderItem={({ item }) => (
+          <View style={[styles.modelCard, { backgroundColor: themeColors.surface }]}>
+            <View style={styles.modelInfo}>
+              <Text style={[styles.modelName, { color: themeColors.text }]}>
+                {item.name}
+              </Text>
+              <Text style={[styles.modelSource, { color: themeColors.textSecondary }]}>
+                {item.author} • {item.downloads} downloads
+              </Text>
+              <Text style={[styles.quantization, { color: themeColors.textTertiary }]}>
+                {item.tags.slice(0, 3).join(', ')}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => Alert.alert('Coming Soon', 'HuggingFace model download will be available soon')}
+              style={[
+                styles.downloadButton,
+                { backgroundColor: themeColors.primary },
+              ]}>
+              <Download color="#fff" size={18} />
+            </TouchableOpacity>
+          </View>
+        )}
+        ListEmptyComponent={
+          <Text style={[styles.emptyText, { color: themeColors.textSecondary }]}>
+            {loading ? 'Loading models...' : 'No models found'}
+          </Text>
+        }
+      />
+    );
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       <View style={styles.header}>
@@ -251,11 +315,7 @@ export default function ModelsScreen() {
 
       {tab === 'installed' && renderInstalledModels()}
       {tab === 'ollama' && renderOllamaModels()}
-      {tab === 'huggingface' && (
-        <Text style={[styles.emptyText, { color: themeColors.textSecondary }]}>
-          HuggingFace integration coming soon
-        </Text>
-      )}
+      {tab === 'huggingface' && renderHuggingFaceModels()}
     </SafeAreaView>
   );
 }
