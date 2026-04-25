@@ -309,6 +309,185 @@ export type Database = {
           preferences: Record<string, any>;
         };
       };
+      ensemble_results: {
+        Row: {
+          id: string;
+          user_id: string;
+          strategy: string;
+          models: string[];
+          prompt: string;
+          individual_responses: Record<string, any>[];
+          combined_response: string;
+          total_duration: number;
+          total_tokens: number;
+          metadata: Record<string, any>;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          strategy: string;
+          models: string[];
+          prompt: string;
+          individual_responses: Record<string, any>[];
+          combined_response: string;
+          total_duration: number;
+          total_tokens: number;
+          metadata: Record<string, any>;
+        };
+      };
+      model_comparisons: {
+        Row: {
+          id: string;
+          user_id: string;
+          models: string[];
+          task: Record<string, any>;
+          benchmarks: Record<string, any>[];
+          winner: string | null;
+          summary: string;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          models: string[];
+          task: Record<string, any>;
+          benchmarks: Record<string, any>[];
+          winner: string | null;
+          summary: string;
+        };
+      };
+      model_benchmarks: {
+        Row: {
+          id: string;
+          user_id: string;
+          model: string;
+          task: string;
+          prompt: string;
+          response: string;
+          metrics: Record<string, any>;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          model: string;
+          task: string;
+          prompt: string;
+          response: string;
+          metrics: Record<string, any>;
+        };
+      };
+      scheduled_agent_tasks: {
+        Row: {
+          id: string;
+          user_id: string;
+          agent_id: string;
+          name: string;
+          description: string | null;
+          schedule_type: 'once' | 'interval' | 'cron' | 'daily' | 'weekly' | 'monthly';
+          schedule_config: Record<string, any>;
+          task_input: string;
+          model_name: string;
+          enabled: boolean;
+          last_run: string | null;
+          next_run: string | null;
+          run_count: number;
+          status: 'pending' | 'running' | 'completed' | 'failed' | 'disabled';
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          agent_id: string;
+          name: string;
+          description?: string | null;
+          schedule_type: 'once' | 'interval' | 'cron' | 'daily' | 'weekly' | 'monthly';
+          schedule_config: Record<string, any>;
+          task_input: string;
+          model_name: string;
+          enabled?: boolean;
+          next_run?: string | null;
+          run_count?: number;
+          status?: 'pending' | 'running' | 'completed' | 'failed' | 'disabled';
+        };
+      };
+      scheduled_task_executions: {
+        Row: {
+          id: string;
+          scheduled_task_id: string;
+          agent_id: string;
+          status: 'running' | 'completed' | 'failed' | 'timeout';
+          started_at: string;
+          finished_at: string | null;
+          output: string | null;
+          error: string | null;
+          steps_count: number;
+          duration: number;
+        };
+        Insert: {
+          scheduled_task_id: string;
+          agent_id: string;
+          status: 'running' | 'completed' | 'failed' | 'timeout';
+          started_at: string;
+          finished_at?: string | null;
+          output?: string | null;
+          error?: string | null;
+          steps_count?: number;
+          duration?: number;
+        };
+      };
+      agent_workflows: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          description: string | null;
+          steps: Record<string, any>[];
+          start_step: string;
+          variables: Record<string, any>;
+          enabled: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          name: string;
+          description?: string | null;
+          steps: Record<string, any>[];
+          start_step: string;
+          variables?: Record<string, any>;
+          enabled?: boolean;
+        };
+      };
+      workflow_executions: {
+        Row: {
+          id: string;
+          workflow_id: string;
+          user_id: string;
+          status: 'running' | 'completed' | 'failed' | 'paused';
+          input: any;
+          output: any;
+          current_step: string | null;
+          step_results: Record<string, any>;
+          variables: Record<string, any>;
+          error: string | null;
+          started_at: string;
+          finished_at: string | null;
+          duration: number;
+        };
+        Insert: {
+          workflow_id: string;
+          user_id: string;
+          status: 'running' | 'completed' | 'failed' | 'paused';
+          input: any;
+          output?: any;
+          current_step?: string | null;
+          step_results?: Record<string, any>;
+          variables?: Record<string, any>;
+          error?: string | null;
+          started_at: string;
+          finished_at?: string | null;
+          duration?: number;
+        };
+      };
     };
   };
 };
