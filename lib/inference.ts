@@ -82,7 +82,7 @@ export class InferenceEngine {
     onChunk?: (chunk: StreamChunk) => void
   ): Promise<string> {
     const finalConfig = { ...this.defaultConfig, ...config };
-    const messages = [];
+    const messages: Array<{ role: string; content: string }> = [];
 
     if (systemPrompt) {
       messages.push({ role: 'system', content: systemPrompt });
