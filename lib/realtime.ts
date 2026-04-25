@@ -17,10 +17,21 @@ export interface PresenceState {
   status: 'online' | 'away' | 'offline';
 }
 
+export interface ExecutionUpdate {
+  id: string;
+  status: 'running' | 'completed' | 'failed' | 'timeout';
+  current_step?: string;
+  progress?: number;
+  updated_at: string;
+}
+
+export type ExecutionCallback = (update: ExecutionUpdate) => void;
+
 export class RealtimeService {
   private messageChannel: RealtimeChannel | null = null;
   private conversationChannel: RealtimeChannel | null = null;
   private presenceChannel: RealtimeChannel | null = null;
+  private executionChannels: Map<string, RealtimeChannel> = new Map();
 
   /**
    * Subscribe to real-time message updates for a conversation
@@ -178,6 +189,172 @@ export class RealtimeService {
   }
 
   /**
+   * Subscribe to workflow execution updates
+   */
+  subscribeToWorkflowExecution(executionId: string, callback: ExecutionCallback): () => void {
+    const channelName = `workflow_execution_${executionId}`;
+
+    if (this.executionChannels.has(channelName)) {
+      return () => this.unsubscribeExecution(channelName);
+    }
+
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'workflow_executions',
+          filter: `id=eq.${executionId}`,
+        },
+        (payload) => {
+          const update: ExecutionUpdate = {
+            id: payload.new.id,
+            status: payload.new.status,
+            current_step: payload.new.current_step,
+            progress: this.calculateWorkflowProgress(payload.new),
+            updated_at: payload.new.updated_at || new Date().toISOString(),
+          };
+          callback(update);
+        }
+      )
+      .subscribe();
+
+    this.executionChannels.set(channelName, channel);
+    return () => this.unsubscribeExecution(channelName);
+  }
+
+  /**
+   * Subscribe to scheduled task execution updates
+   */
+  subscribeToTaskExecution(executionId: string, callback: ExecutionCallback): () => void {
+    const channelName = `task_execution_${executionId}`;
+
+    if (this.executionChannels.has(channelName)) {
+      return () => this.unsubscribeExecution(channelName);
+    }
+
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'scheduled_task_executions',
+          filter: `id=eq.${executionId}`,
+        },
+        (payload) => {
+          const update: ExecutionUpdate = {
+            id: payload.new.id,
+            status: payload.new.status,
+            current_step: payload.new.current_step,
+            progress: this.calculateTaskProgress(payload.new),
+            updated_at: payload.new.updated_at || new Date().toISOString(),
+          };
+          callback(update);
+        }
+      )
+      .subscribe();
+
+    this.executionChannels.set(channelName, channel);
+    return () => this.unsubscribeExecution(channelName);
+  }
+
+  /**
+   * Subscribe to agent run updates
+   */
+  subscribeToAgentRun(runId: string, callback: ExecutionCallback): () => void {
+    const channelName = `agent_run_${runId}`;
+
+    if (this.executionChannels.has(channelName)) {
+      return () => this.unsubscribeExecution(channelName);
+    }
+
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'agent_runs',
+          filter: `id=eq.${runId}`,
+        },
+        (payload) => {
+          const update: ExecutionUpdate = {
+            id: payload.new.id,
+            status: payload.new.status,
+            current_step: payload.new.current_step,
+            progress: this.calculateAgentProgress(payload.new),
+            updated_at: payload.new.updated_at || new Date().toISOString(),
+          };
+          callback(update);
+        }
+      )
+      .subscribe();
+
+    this.executionChannels.set(channelName, channel);
+    return () => this.unsubscribeExecution(channelName);
+  }
+
+  /**
+   * Unsubscribe from a specific execution channel
+   */
+  private async unsubscribeExecution(channelName: string): Promise<void> {
+    const channel = this.executionChannels.get(channelName);
+    if (channel) {
+      await supabase.removeChannel(channel);
+      this.executionChannels.delete(channelName);
+    }
+  }
+
+  /**
+   * Calculate workflow execution progress (0-100)
+   */
+  private calculateWorkflowProgress(execution: any): number {
+    if (execution.status === 'completed') return 100;
+    if (execution.status === 'failed' || execution.status === 'timeout') return 0;
+
+    // Estimate based on current step
+    if (execution.current_step && execution.total_steps) {
+      return Math.round((execution.current_step / execution.total_steps) * 100);
+    }
+
+    if (execution.status === 'running') return 50;
+    return 0;
+  }
+
+  /**
+   * Calculate task execution progress (0-100)
+   */
+  private calculateTaskProgress(execution: any): number {
+    if (execution.status === 'completed') return 100;
+    if (execution.status === 'failed' || execution.status === 'timeout') return 0;
+    if (execution.status === 'running') return 50;
+    return 0;
+  }
+
+  /**
+   * Calculate agent run progress (0-100)
+   */
+  private calculateAgentProgress(run: any): number {
+    if (run.status === 'completed') return 100;
+    if (run.status === 'failed' || run.status === 'timeout') return 0;
+
+    // Estimate based on steps
+    if (Array.isArray(run.steps) && run.steps.length > 0) {
+      const estimatedSteps = 7;
+      const currentSteps = run.steps.length;
+      return Math.min(Math.round((currentSteps / estimatedSteps) * 100), 95);
+    }
+
+    if (run.status === 'running') return 25;
+    return 0;
+  }
+
+  /**
    * Unsubscribe from all channels
    */
   unsubscribeAll(): void {
@@ -193,6 +370,11 @@ export class RealtimeService {
       supabase.removeChannel(this.presenceChannel);
       this.presenceChannel = null;
     }
+    // Unsubscribe from all execution channels
+    this.executionChannels.forEach((channel) => {
+      supabase.removeChannel(channel);
+    });
+    this.executionChannels.clear();
   }
 }
 
