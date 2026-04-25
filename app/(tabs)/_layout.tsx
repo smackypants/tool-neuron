@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { MessageCircle, Zap, Settings, BookOpen, Package } from 'lucide-react-native';
+import { MessageCircle, Zap, Settings, BookOpen, Package, Database } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors } from '@/lib/theme';
 
@@ -47,6 +47,13 @@ export default function TabLayout() {
         options={{
           title: 'Extensions',
           tabBarIcon: ({ color, size }) => <Package color={color} size={size} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="knowledge"
+        options={{
+          title: 'Knowledge',
+          tabBarIcon: ({ color, size }) => <Database color={color} size={size} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen
