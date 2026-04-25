@@ -57,8 +57,6 @@ export default function ExtensionsScreen() {
   const updateExtension = useAppStore((state) => state.updateExtension);
 
   const [tab, setTab] = useState<'installed' | 'browse'>('installed');
-  const [showModal, setShowModal] = useState(false);
-  const [repoUrl, setRepoUrl] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {

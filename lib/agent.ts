@@ -1,5 +1,4 @@
 import { InferenceEngine } from './inference';
-import { supabase } from './supabase';
 
 export interface ToolDefinition {
   name: string;
