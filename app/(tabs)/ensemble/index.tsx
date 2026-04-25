@@ -74,6 +74,7 @@ export default function EnsembleScreen() {
     if (tab === 'history' && userId) {
       loadEnsembleResults();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, userId]);
 
   useEffect(() => {
@@ -83,6 +84,7 @@ export default function EnsembleScreen() {
       newWeights[model] = weights[model] || '1.0';
     });
     setWeights(newWeights);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedModels]);
 
   const loadEnsembleResults = async () => {

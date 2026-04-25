@@ -8,7 +8,6 @@ import {
   ActivityIndicator,
   Alert,
   Text,
-  TextInput,
 } from 'react-native';
 import { GitBranch, PlayCircle, Eye, Trash2 } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
@@ -27,7 +26,6 @@ export default function WorkflowsScreen() {
   const [workflows, setWorkflows] = useState<any[]>([]);
   const [executions, setExecutions] = useState<any[]>([]);
   const [selectedWorkflow, setSelectedWorkflow] = useState<any>(null);
-  const [executionInput, setExecutionInput] = useState('');
   const [expandedExecution, setExpandedExecution] = useState<string | null>(null);
 
   const inferenceEngine = getInferenceEngine(ollamaUrl);
@@ -41,6 +39,7 @@ export default function WorkflowsScreen() {
         loadExecutions(selectedWorkflow.id);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, userId]);
 
   const loadWorkflows = async () => {
@@ -106,7 +105,7 @@ export default function WorkflowsScreen() {
         },
       ],
       'plain-text',
-      executionInput
+      ''
     );
   };
 

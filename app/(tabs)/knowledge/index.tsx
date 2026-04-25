@@ -25,6 +25,7 @@ export default function KnowledgeScreen() {
 
   useEffect(() => {
     loadKnowledgeBases();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   const loadKnowledgeBases = async () => {

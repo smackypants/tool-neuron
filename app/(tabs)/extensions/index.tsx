@@ -11,7 +11,7 @@ import {
   TextInput,
   Modal,
 } from 'react-native';
-import { Trash2, Upload, Plus } from 'lucide-react-native';
+import { Trash2, Plus } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
@@ -69,6 +69,7 @@ export default function ExtensionsScreen() {
     if (userId) {
       loadExtensions();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   const loadExtensions = async () => {

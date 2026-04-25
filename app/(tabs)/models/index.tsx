@@ -41,12 +41,14 @@ export default function ModelsScreen() {
     } else if (tab === 'huggingface') {
       loadHuggingFaceModels();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
   useEffect(() => {
     if (userId) {
       loadInstalledModels();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   const loadInstalledModels = async () => {

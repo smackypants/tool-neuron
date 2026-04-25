@@ -12,7 +12,7 @@ import {
   ScrollView,
   Switch,
 } from 'react-native';
-import { Calendar, Clock, PlayCircle, Pause, Trash2, Plus } from 'lucide-react-native';
+import { Calendar, Clock, PlayCircle, Trash2, Plus } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing, typography } from '@/lib/theme';
 import { getInferenceEngine } from '@/lib/inference';
@@ -64,6 +64,7 @@ export default function SchedulerScreen() {
         loadTaskExecutions(scheduledTasks[0].id);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, userId]);
 
   const loadScheduledTasks = async () => {
@@ -127,7 +128,7 @@ export default function SchedulerScreen() {
         scheduleConfig.maxRuns = parseInt(maxRuns);
       }
 
-      const task = await schedulerService.createScheduledTask(
+      await schedulerService.createScheduledTask(
         userId,
         selectedAgent.id,
         taskName,

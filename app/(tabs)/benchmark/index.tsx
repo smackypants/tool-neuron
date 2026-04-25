@@ -7,7 +7,6 @@ import {
   SafeAreaView,
   ActivityIndicator,
   Alert,
-  TextInput,
   Text,
   ScrollView,
 } from 'react-native';
@@ -40,6 +39,7 @@ export default function BenchmarkScreen() {
     } else if (tab === 'stats' && userId) {
       loadModelStats();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, userId]);
 
   const loadComparisonResults = async () => {
