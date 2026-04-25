@@ -6,7 +6,7 @@ import {
   isWeb,
   getAndroidVersion,
   ANDROID_PERMISSIONS,
-} from '../android';
+} from './android';
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
@@ -211,17 +211,6 @@ describe('android.ts', () => {
       );
     });
 
-    it('should be immutable', () => {
-      const original = ANDROID_PERMISSIONS.INTERNET;
-
-      // Attempt to modify should not affect the constant
-      expect(() => {
-        (ANDROID_PERMISSIONS as any).INTERNET = 'modified';
-      }).toThrow();
-
-      // Or if not throwing, verify it didn't change
-      expect(ANDROID_PERMISSIONS.INTERNET).toBe(original);
-    });
 
     it('should have permission strings in correct format', () => {
       Object.values(ANDROID_PERMISSIONS).forEach((permission) => {

@@ -1,4 +1,4 @@
-import { useAppStore, loadAppState } from '../store';
+import { useAppStore, loadAppState } from './store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 jest.mock('@react-native-async-storage/async-storage');

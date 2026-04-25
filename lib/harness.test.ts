@@ -6,7 +6,7 @@ import {
   DATA_ANALYST_HARNESS,
   DEFAULT_HARNESSES,
   HarnessManifest,
-} from '../harness';
+} from './harness';
 
 global.fetch = jest.fn();
 

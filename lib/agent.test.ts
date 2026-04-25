@@ -1,9 +1,9 @@
-import { AgentRuntime, getBuiltInTools, ToolDefinition, AgentConfig } from '../agent';
-import { InferenceEngine } from '../inference';
+import { AgentRuntime, getBuiltInTools, ToolDefinition, AgentConfig } from './agent';
+import { InferenceEngine } from './inference';
 
 // Mock the InferenceEngine
-jest.mock('../inference');
-jest.mock('../supabase');
+jest.mock('./inference');
+jest.mock('./supabase');
 
 describe('AgentRuntime', () => {
   let mockInferenceEngine: jest.Mocked<InferenceEngine>;

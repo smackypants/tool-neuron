@@ -1,4 +1,4 @@
-import { InferenceEngine, getInferenceEngine, setInferenceEngineUrl } from '../inference';
+import { InferenceEngine, getInferenceEngine, setInferenceEngineUrl } from './inference';
 import axios from 'axios';
 
 jest.mock('axios');

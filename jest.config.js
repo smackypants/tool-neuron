@@ -1,7 +1,7 @@
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  roots: ['<rootDir>/lib', '<rootDir>/hooks', '<rootDir>/__tests__'],
+  roots: ['<rootDir>/lib', '<rootDir>/hooks'],
   testMatch: ['**/__tests__/**/*.test.ts', '**/?(*.)+(spec|test).ts'],
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
@@ -9,6 +9,7 @@ module.exports = {
         jsx: 'react',
         esModuleInterop: true,
         allowSyntheticDefaultImports: true,
+        noImplicitAny: false,
       },
     }],
   },
@@ -31,4 +32,6 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/$1',
   },
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  modulePaths: ['<rootDir>'],
+  testPathIgnorePatterns: ['/node_modules/'],
 };

@@ -1,10 +1,15 @@
 import { renderHook } from '@testing-library/react-native';
-import { useFrameworkReady } from '../useFrameworkReady';
+import { useFrameworkReady } from './useFrameworkReady';
+
+// Mock window object for Node environment
+global.window = global.window || ({} as any);
 
 describe('useFrameworkReady', () => {
   beforeEach(() => {
     // Clear any previous mock
-    delete (global.window as any).frameworkReady;
+    if (global.window) {
+      delete (global.window as any).frameworkReady;
+    }
   });
 
   it('should call frameworkReady when it exists', () => {
@@ -30,10 +35,10 @@ describe('useFrameworkReady', () => {
 
     expect(mockFrameworkReady).toHaveBeenCalledTimes(1);
 
-    rerender();
+    rerender({});
     expect(mockFrameworkReady).toHaveBeenCalledTimes(2);
 
-    rerender();
+    rerender({});
     expect(mockFrameworkReady).toHaveBeenCalledTimes(3);
   });
 
@@ -43,7 +48,7 @@ describe('useFrameworkReady', () => {
     const mockFrameworkReady = jest.fn();
     (global.window as any).frameworkReady = mockFrameworkReady;
 
-    rerender();
+    rerender({});
 
     expect(mockFrameworkReady).toHaveBeenCalled();
   });
@@ -59,7 +64,7 @@ describe('useFrameworkReady', () => {
     delete (global.window as any).frameworkReady;
 
     expect(() => {
-      rerender();
+      rerender({});
     }).not.toThrow();
   });
 
