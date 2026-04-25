@@ -246,6 +246,7 @@ export default function AnalyticsScreen() {
   // Load analytics data
   useEffect(() => {
     loadAnalytics();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, user]);
 
   const loadAnalytics = async () => {

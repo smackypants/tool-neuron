@@ -117,78 +117,78 @@ class AnalyticsService {
     const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
 
     // Get message counts
-    const { data: todayMessages } = await supabase
+    const { count: todayMessages } = await supabase
       .from('messages')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', today.toISOString());
 
-    const { data: weekMessages } = await supabase
+    const { count: weekMessages } = await supabase
       .from('messages')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', weekAgo.toISOString());
 
-    const { data: monthMessages } = await supabase
+    const { count: monthMessages } = await supabase
       .from('messages')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', monthAgo.toISOString());
 
     // Get agent run counts
-    const { data: todayRuns } = await supabase
+    const { count: todayRuns } = await supabase
       .from('agent_runs')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', today.toISOString());
 
-    const { data: weekRuns } = await supabase
+    const { count: weekRuns } = await supabase
       .from('agent_runs')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', weekAgo.toISOString());
 
-    const { data: monthRuns } = await supabase
+    const { count: monthRuns } = await supabase
       .from('agent_runs')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', monthAgo.toISOString());
 
     // Get workflow execution counts
-    const { data: todayWorkflows } = await supabase
+    const { count: todayWorkflows } = await supabase
       .from('workflow_executions')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('started_at', today.toISOString());
 
-    const { data: weekWorkflows } = await supabase
+    const { count: weekWorkflows } = await supabase
       .from('workflow_executions')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('started_at', weekAgo.toISOString());
 
-    const { data: monthWorkflows } = await supabase
+    const { count: monthWorkflows } = await supabase
       .from('workflow_executions')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('started_at', monthAgo.toISOString());
 
     // Get ensemble run counts
-    const { data: todayEnsembles } = await supabase
+    const { count: todayEnsembles } = await supabase
       .from('ensemble_results')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', today.toISOString());
 
-    const { data: weekEnsembles } = await supabase
+    const { count: weekEnsembles } = await supabase
       .from('ensemble_results')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', weekAgo.toISOString());
 
-    const { data: monthEnsembles } = await supabase
+    const { count: monthEnsembles } = await supabase
       .from('ensemble_results')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', monthAgo.toISOString());
 
@@ -242,22 +242,22 @@ class AnalyticsService {
 
     return {
       today: {
-        messages: todayMessages?.length || 0,
-        agent_runs: todayRuns?.length || 0,
-        workflows: todayWorkflows?.length || 0,
-        ensembles: todayEnsembles?.length || 0,
+        messages: todayMessages || 0,
+        agent_runs: todayRuns || 0,
+        workflows: todayWorkflows || 0,
+        ensembles: todayEnsembles || 0,
       },
       week: {
-        messages: weekMessages?.length || 0,
-        agent_runs: weekRuns?.length || 0,
-        workflows: weekWorkflows?.length || 0,
-        ensembles: weekEnsembles?.length || 0,
+        messages: weekMessages || 0,
+        agent_runs: weekRuns || 0,
+        workflows: weekWorkflows || 0,
+        ensembles: weekEnsembles || 0,
       },
       month: {
-        messages: monthMessages?.length || 0,
-        agent_runs: monthRuns?.length || 0,
-        workflows: monthWorkflows?.length || 0,
-        ensembles: monthEnsembles?.length || 0,
+        messages: monthMessages || 0,
+        agent_runs: monthRuns || 0,
+        workflows: monthWorkflows || 0,
+        ensembles: monthEnsembles || 0,
       },
       mostUsedModel,
       avgResponseTime: null, // TODO: Calculate from message timestamps
