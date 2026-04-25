@@ -221,11 +221,10 @@ class ExpoAudioProvider implements VoiceInputProvider {
 
     // Mock implementation for testing/development
     const mockTranscription: TranscriptionResult = {
-      text: '[Audio transcription not configured. Please integrate an external transcription service like OpenAI Whisper or AssemblyAI]',
+      transcript: '[Audio transcription not configured. Please integrate an external transcription service like OpenAI Whisper or AssemblyAI]',
       confidence: 0.0,
-      language: 'en',
-      words: [],
-      segments: []
+      isFinal: true,
+      alternatives: []
     };
 
     // Example integration with OpenAI Whisper API (commented out):

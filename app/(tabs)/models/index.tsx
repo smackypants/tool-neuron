@@ -189,7 +189,7 @@ export default function ModelsScreen() {
                     author: model.author,
                     downloads: model.downloads,
                     tags: model.tags,
-                    files: files.map(f => ({ name: f.name, size: f.size })),
+                    files: files.map(f => ({ name: f.rfilename, size: f.size })),
                     added_at: new Date().toISOString(),
                   },
                 })
