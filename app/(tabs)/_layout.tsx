@@ -1,6 +1,5 @@
 import { Tabs } from 'expo-router';
 import { MessageCircle, Zap, Settings, BookOpen, Package } from 'lucide-react-native';
-import { View, StyleSheet } from 'react-native';
 import { useAppStore } from '@/lib/store';
 import { colors } from '@/lib/theme';
 
@@ -60,9 +59,3 @@ export default function TabLayout() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});

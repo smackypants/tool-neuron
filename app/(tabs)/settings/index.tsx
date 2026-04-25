@@ -8,9 +8,8 @@ import {
   Switch,
   TextInput,
   Alert,
+  Text,
 } from 'react-native';
-import { Text } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
@@ -38,7 +37,7 @@ export default function SettingsScreen() {
       const engine = getInferenceEngine(ollamaUrl);
       const connected = await engine.checkConnectivity();
       setOllamaConnected(connected);
-    } catch (error) {
+    } catch {
       setOllamaConnected(false);
     }
   };
@@ -56,7 +55,7 @@ export default function SettingsScreen() {
       } else {
         Alert.alert('Error', 'Failed to connect to Ollama server');
       }
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Invalid URL or connection failed');
     } finally {
       setTesting(false);
@@ -73,7 +72,7 @@ export default function SettingsScreen() {
           try {
             await supabase.auth.signOut();
             setUserId(null);
-          } catch (error) {
+          } catch {
             Alert.alert('Error', 'Failed to sign out');
           }
         },

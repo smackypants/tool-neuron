@@ -9,8 +9,8 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
+  Text,
 } from 'react-native';
-import { Text } from 'react-native';
 import { Send } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
@@ -22,7 +22,6 @@ export default function ChatScreen() {
   const themeColors = colors[theme];
   const ollamaUrl = useAppStore((state) => state.ollamaUrl);
   const activeConversationId = useAppStore((state) => state.activeConversationId);
-  const activeModelId = useAppStore((state) => state.activeModelId);
   const messages = useAppStore((state) => state.messages);
   const setMessages = useAppStore((state) => state.setMessages);
   const addMessage = useAppStore((state) => state.addMessage);
@@ -31,7 +30,6 @@ export default function ChatScreen() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [streamingText, setStreamingText] = useState('');
-  const [modelList, setModelList] = useState<string[]>([]);
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const flatListRef = useRef<FlatList>(null);
   const inferenceEngine = getInferenceEngine(ollamaUrl);
@@ -40,7 +38,6 @@ export default function ChatScreen() {
     const loadModels = async () => {
       try {
         const models = await inferenceEngine.listModels();
-        setModelList(models);
         if (models.length > 0 && !selectedModel) {
           setSelectedModel(models[0]);
         }

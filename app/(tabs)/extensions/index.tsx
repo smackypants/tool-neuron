@@ -6,17 +6,13 @@ import {
   TouchableOpacity,
   SafeAreaView,
   Alert,
-  Modal,
-  TextInput,
-  ScrollView,
   Switch,
+  Text,
 } from 'react-native';
-import { Text } from 'react-native';
-import { Plus, Trash2, X } from 'lucide-react-native';
+import { Trash2 } from 'lucide-react-native';
 import { useAppStore } from '@/lib/store';
 import { colors, spacing } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
-import axios from 'axios';
 
 interface HarnessManifest {
   name: string;
@@ -61,8 +57,6 @@ export default function ExtensionsScreen() {
   const updateExtension = useAppStore((state) => state.updateExtension);
 
   const [tab, setTab] = useState<'installed' | 'browse'>('installed');
-  const [showModal, setShowModal] = useState(false);
-  const [repoUrl, setRepoUrl] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
