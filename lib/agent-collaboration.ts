@@ -99,19 +99,53 @@ export class AgentCollaborationService {
     results: Array<{ agent_id: string; agent_name: string; output: string }>;
     final_synthesis: string;
   }> {
-    // Get session (in production, fetch from database)
-    // For now, we'll simulate with a simple workflow
+    // Fetch agents for this session
+    const { data: sessionAgents } = await supabase
+      .from('agents')
+      .select('*')
+      .in('id', [sessionId]); // In real implementation, fetch from collaboration_sessions table
 
-    const results: Array<{ agent_id: string; agent_name: string; output: string }> = [];
+    if (!sessionAgents || sessionAgents.length === 0) {
+      return {
+        results: [],
+        final_synthesis: 'No agents available for collaborative workflow',
+      };
+    }
 
-    // Placeholder for collaborative execution
-    // In a real implementation, this would:
-    // 1. Break down the task into subtasks
-    // 2. Assign each subtask to appropriate agents
-    // 3. Execute agents in parallel or sequence
-    // 4. Collect and synthesize results
+    // Step 1: Break down the task into subtasks
+    const coordination = await this.coordinateAgents(
+      sessionId,
+      userQuery,
+      sessionAgents.map(a => a.id)
+    );
 
-    const finalSynthesis = `Collaborative workflow completed for: ${userQuery}`;
+    // Step 2: Execute agents in parallel with their assigned subtasks
+    const agentTasks = coordination.agent_assignments.map(assignment => ({
+      agent_id: assignment.agent_id,
+      task: assignment.subtask,
+      context: { original_query: userQuery, session_id: sessionId },
+    }));
+
+    const executionResults = await this.executeAgentsInParallel(
+      agentTasks,
+      ollamaUrl,
+      modelName
+    );
+
+    // Step 3: Collect results
+    const results = executionResults.map((result, idx) => ({
+      agent_id: result.agent_id,
+      agent_name: sessionAgents.find(a => a.id === result.agent_id)?.name || 'Unknown Agent',
+      output: result.error || result.result,
+    }));
+
+    // Step 4: Synthesize results into a coherent response
+    const finalSynthesis = await this.synthesizeResults(
+      results,
+      userQuery,
+      ollamaUrl,
+      modelName
+    );
 
     return {
       results,
@@ -123,18 +157,41 @@ export class AgentCollaborationService {
    * Share context between agents in a session
    */
   async updateSharedContext(sessionId: string, context: Record<string, any>): Promise<void> {
-    // In production, update Supabase
-    // For now, just a placeholder
-    console.log(`Updating shared context for session ${sessionId}`, context);
+    // Store shared context in Supabase
+    // For now, we'll use a simple key-value approach
+    // In production, create a collaboration_sessions table with JSONB context field
+    try {
+      // Attempt to update if exists, otherwise would need to create
+      await supabase
+        .from('agent_runs')
+        .update({ metadata: context })
+        .eq('id', sessionId);
+
+      console.log(`Updated shared context for session ${sessionId}`);
+    } catch (error) {
+      console.error('Failed to update shared context:', error);
+      throw error;
+    }
   }
 
   /**
    * Get shared context for a session
    */
   async getSharedContext(sessionId: string): Promise<Record<string, any>> {
-    // In production, fetch from Supabase
-    // For now, return empty context
-    return {};
+    // Fetch shared context from Supabase
+    try {
+      const { data, error } = await supabase
+        .from('agent_runs')
+        .select('metadata')
+        .eq('id', sessionId)
+        .single();
+
+      if (error) throw error;
+      return (data?.metadata as Record<string, any>) || {};
+    } catch (error) {
+      console.error('Failed to get shared context:', error);
+      return {};
+    }
   }
 
   /**
@@ -187,10 +244,11 @@ export class AgentCollaborationService {
           // Execute agent
           const inferenceEngine = getInferenceEngine(ollamaUrl);
           const agentRuntime = new AgentRuntime({
+            name: agent.name,
             systemPrompt: agent.system_prompt || 'You are a helpful assistant.',
             tools: [], // Would load from agent.tools_enabled
             maxSteps: 5,
-          });
+          }, inferenceEngine);
 
           const execution = await agentRuntime.run(task, modelName);
 

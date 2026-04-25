@@ -16,8 +16,10 @@
       }
     },
     "android": {
+      "package": "com.localai.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icon.png",
+        "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#1a1a1a"
       },
       "permissions": [

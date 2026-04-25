@@ -226,16 +226,24 @@ Publish to a GitHub repository and users can install via the repo URL.
 
 ## Future Enhancements
 
-- [ ] Real-time message subscriptions
-- [ ] Agent run visualization with step replay
-- [ ] Model fine-tuning support
-- [ ] Voice input/output integration
-- [ ] HuggingFace model downloading
-- [ ] Custom harness upload UI
-- [ ] Agent scheduler for background execution
-- [ ] Multi-model ensemble agents
-- [ ] Local model quantization tools
-- [ ] Web UI for harness development
+### Completed
+- [x] HuggingFace model downloading - Browse and search GGUF models
+- [x] Custom harness upload UI - Upload custom harnesses via URL or manifest
+- [x] Agent scheduler for background execution - Schedule agents to run at specific times
+- [x] Multi-model ensemble agents - Run multiple models in parallel for consensus
+- [x] Real-time message subscriptions - Live updates for conversations and presence
+- [x] Voice input/output integration - Speech-to-text and text-to-speech capabilities
+- [x] Agent run visualization with step replay - View detailed execution traces
+- [x] Model comparison and benchmarking - Compare performance across models
+- [x] Advanced agent workflows - Multi-step workflows with conditionals
+- [x] Conversation management and insights - Analytics and search capabilities
+- [x] RAG (Retrieval-Augmented Generation) - Knowledge base integration
+- [x] Notification system - Push notifications for agent completions
+
+### In Progress
+- [ ] Model fine-tuning support - UI for fine-tuning models on custom datasets
+- [ ] Local model quantization tools - Convert and quantize models locally
+- [ ] Web UI for harness development - Browser-based harness creator
 
 ## Project Structure
 

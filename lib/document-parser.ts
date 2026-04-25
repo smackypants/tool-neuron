@@ -78,27 +78,67 @@ export class DocumentParser {
   }
 
   /**
-   * Parse a PDF file (basic implementation)
-   * Note: For production, consider using react-native-pdf or similar
+   * Parse a PDF file using react-native-pdf-lib
+   * Note: This requires react-native-pdf-lib to be properly configured
    */
   private static async parsePDFFile(uri: string): Promise<string> {
     try {
-      // For now, we'll need to implement basic PDF text extraction
-      // This is a placeholder - in production, you'd use a proper PDF library
-      // Option 1: Use react-native-pdf-lib (already installed)
-      // Option 2: Send to a service for parsing
-      // Option 3: Use a web-based PDF.js implementation
+      // Attempt to use react-native-pdf-lib if available
+      try {
+        const PDFLib = require('react-native-pdf-lib');
 
-      // Temporary: Read as binary and extract text where possible
+        // Read the PDF file
+        const pdfContent = await PDFLib.getPageText(uri, 0); // Get first page as test
+
+        // For a complete implementation, iterate through all pages
+        // This is a simplified version that reads the first few pages
+        const maxPages = 10; // Limit to avoid performance issues
+        const pages: string[] = [];
+
+        for (let i = 0; i < maxPages; i++) {
+          try {
+            const pageText = await PDFLib.getPageText(uri, i);
+            if (pageText && pageText.trim()) {
+              pages.push(pageText);
+            } else {
+              break; // No more pages
+            }
+          } catch {
+            break; // Reached end of document
+          }
+        }
+
+        if (pages.length > 0) {
+          return pages.join('\n\n--- Page Break ---\n\n');
+        }
+      } catch (pdfLibError) {
+        console.warn('react-native-pdf-lib not available or failed:', pdfLibError);
+      }
+
+      // Fallback: Read PDF as base64 and provide basic info
+      // This doesn't extract text but at least provides the file data
       const content = await FileSystem.readAsStringAsync(uri, {
         encoding: FileSystem.EncodingType.Base64,
       });
 
-      // This is a very basic implementation - replace with proper PDF parsing
-      return `[PDF Content - Base64 length: ${content.length}]\nNote: Full PDF parsing not yet implemented. Install and configure react-native-pdf-lib for production use.`;
+      // Basic metadata extraction
+      const fileInfo = await FileSystem.getInfoAsync(uri);
+      const size = fileInfo.exists && 'size' in fileInfo ? fileInfo.size : 0;
+
+      return `[PDF Document]
+File Size: ${Math.round(size / 1024)} KB
+Base64 Length: ${content.length}
+
+Note: Full text extraction requires react-native-pdf-lib to be properly configured.
+For production use, consider:
+1. Configuring react-native-pdf-lib for native PDF parsing
+2. Using a cloud service (Google Cloud Vision, AWS Textract)
+3. Implementing server-side PDF parsing
+
+Base64 data is available but not displayed here for brevity.`;
     } catch (error) {
       console.error('Error parsing PDF file:', error);
-      throw error;
+      throw new Error(`Failed to parse PDF: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
 

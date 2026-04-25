@@ -491,3 +491,5 @@ export type Database = {
     };
   };
 };
+
+export type Tables = Database['public']['Tables'];

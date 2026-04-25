@@ -35,6 +35,7 @@ export default function AgentsScreen() {
     if (userId) {
       loadAgents();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   const loadAgents = async () => {

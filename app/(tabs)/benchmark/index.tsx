@@ -7,7 +7,6 @@ import {
   SafeAreaView,
   ActivityIndicator,
   Alert,
-  TextInput,
   Text,
   ScrollView,
 } from 'react-native';
@@ -40,13 +39,14 @@ export default function BenchmarkScreen() {
     } else if (tab === 'stats' && userId) {
       loadModelStats();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, userId]);
 
   const loadComparisonResults = async () => {
     if (!userId) return;
     setLoading(true);
     try {
-      const results = await comparisonService.getComparisonHistory(userId, 10);
+      const results = await comparisonService.getComparisons(userId, 10);
       setComparisonResults(results);
     } catch (error) {
       console.error('Error loading comparison results:', error);
