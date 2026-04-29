@@ -6,6 +6,9 @@ jest.mock('react-native', () => ({
   },
 }));
 
+// Expo modules assume Metro globals in some environments.
+global.__DEV__ = false;
+
 // Mock Expo modules
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),
@@ -20,6 +23,29 @@ jest.mock('expo-haptics', () => ({
     Warning: 'warning',
     Error: 'error',
   },
+}));
+
+jest.mock('expo-file-system', () => ({
+  __esModule: true,
+  documentDirectory: 'file:///documents/',
+  cacheDirectory: 'file:///cache/',
+  getInfoAsync: jest.fn(async () => ({ exists: false })),
+  readAsStringAsync: jest.fn(async () => ''),
+  writeAsStringAsync: jest.fn(async () => undefined),
+  deleteAsync: jest.fn(async () => undefined),
+  makeDirectoryAsync: jest.fn(async () => undefined),
+  readDirectoryAsync: jest.fn(async () => []),
+}));
+
+jest.mock('expo-device', () => ({
+  __esModule: true,
+  deviceName: 'Test Device',
+  modelName: 'Test Model',
+  osName: 'iOS',
+  osVersion: '16.0',
+  brand: 'Test',
+  manufacturer: 'Test',
+  isDevice: true,
 }));
 
 jest.mock('@react-native-async-storage/async-storage', () => ({

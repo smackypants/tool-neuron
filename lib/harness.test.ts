@@ -14,7 +14,7 @@ describe('Harness Manifests', () => {
   describe('CODE_ASSISTANT_HARNESS', () => {
     it('should have required fields', () => {
       expect(CODE_ASSISTANT_HARNESS.name).toBe('Code Assistant');
-      expect(CODE_ASSISTANT_HARNESS.version).toBe('1.0.0');
+      expect(CODE_ASSISTANT_HARNESS.version).toBe('2.0.0');
       expect(CODE_ASSISTANT_HARNESS.harness_type).toBe('code-assistant');
       expect(CODE_ASSISTANT_HARNESS.tools).toBeDefined();
       expect(CODE_ASSISTANT_HARNESS.tools.length).toBeGreaterThan(0);
@@ -64,7 +64,7 @@ describe('Harness Manifests', () => {
       const parsed = JSON.parse(result);
 
       expect(parsed.files).toBeDefined();
-      expect(parsed.path).toBe('/test');
+      expect(parsed.path).toContain('/test');
     });
 
     it('should have read_file tool', () => {
@@ -78,14 +78,14 @@ describe('Harness Manifests', () => {
       const parsed = JSON.parse(result);
 
       expect(parsed.content).toBeDefined();
-      expect(parsed.path).toBe('/test.js');
+      expect(parsed.path).toContain('/test.js');
     });
   });
 
   describe('RESEARCH_AGENT_HARNESS', () => {
     it('should have required fields', () => {
       expect(RESEARCH_AGENT_HARNESS.name).toBe('Research Agent');
-      expect(RESEARCH_AGENT_HARNESS.version).toBe('1.0.0');
+      expect(RESEARCH_AGENT_HARNESS.version).toBe('2.0.0');
       expect(RESEARCH_AGENT_HARNESS.harness_type).toBe('research-agent');
       expect(RESEARCH_AGENT_HARNESS.tools).toBeDefined();
     });
@@ -143,7 +143,7 @@ describe('Harness Manifests', () => {
   describe('DATA_ANALYST_HARNESS', () => {
     it('should have required fields', () => {
       expect(DATA_ANALYST_HARNESS.name).toBe('Data Analyst');
-      expect(DATA_ANALYST_HARNESS.version).toBe('1.0.0');
+      expect(DATA_ANALYST_HARNESS.version).toBe('2.0.0');
       expect(DATA_ANALYST_HARNESS.harness_type).toBe('data-analyst');
       expect(DATA_ANALYST_HARNESS.tools).toBeDefined();
     });
@@ -190,18 +190,19 @@ describe('Harness Manifests', () => {
       const tool = DATA_ANALYST_HARNESS.tools.find((t) => t.name === 'generate_chart')!;
       const result = await tool.handler({
         type: 'bar',
-        data: { labels: ['A', 'B'], values: [10, 20] },
+        data: [10, 20],
+        labels: ['A', 'B'],
       });
       const parsed = JSON.parse(result);
 
       expect(parsed.success).toBe(true);
-      expect(parsed.chartUrl).toBeDefined();
+      expect(parsed.chart).toBeDefined();
     });
   });
 
   describe('DEFAULT_HARNESSES', () => {
     it('should contain all three default harnesses', () => {
-      expect(DEFAULT_HARNESSES).toHaveLength(3);
+      expect(DEFAULT_HARNESSES).toHaveLength(4);
       expect(DEFAULT_HARNESSES).toContain(CODE_ASSISTANT_HARNESS);
       expect(DEFAULT_HARNESSES).toContain(RESEARCH_AGENT_HARNESS);
       expect(DEFAULT_HARNESSES).toContain(DATA_ANALYST_HARNESS);

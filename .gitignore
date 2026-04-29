@@ -23,6 +23,9 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 
+# test coverage output
+coverage/
+
 # macos
 .DS_Store
 *.pem
